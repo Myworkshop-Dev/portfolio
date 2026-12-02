@@ -7,7 +7,7 @@
 3. A 6-digit code is sent to **pilochristian1@gmail.com**. Check your inbox (and Spam the first time).
    - Each code works for 5 minutes, and only in the box that asked for it.
    - When testing locally with `npm run dev`, the code appears in the VS Code terminal instead.
-4. Type the code and press **Enter**. If the code is wrong, the box just closes.
+4. Type the code and press **Enter**. If the code is wrong, you can try again (5 tries per code). After that the box closes; click **©** again for a new code.
 5. Change anything in the tabs: **Profile, Skills, Experience, Projects, Education**.
    - Lists with commas: `Python, FastAPI, AWS`
    - "What you did" in Experience: one point per line

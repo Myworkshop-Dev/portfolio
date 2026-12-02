@@ -56,13 +56,21 @@ function useNow(active) {
   return now
 }
 
+const MAX_TRIES = 5
+
 export function CodeDialog({ onSuccess, onClose }) {
   const [phase, setPhase] = useState('sending') // sending | enter | checking | failed
   const [ticket, setTicket] = useState(null) // { expires, ticket, sentTo }
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [wrong, setWrong] = useState(0) // wrong tries for the current code
   const started = useRef(false)
+  const inputRef = useRef(null)
   const now = useNow(phase === 'enter')
+
+  useEffect(() => {
+    if (phase === 'enter') inputRef.current?.focus()
+  }, [phase, wrong])
   useEscape(onClose)
   useLockScroll()
 
@@ -70,6 +78,7 @@ export function CodeDialog({ onSuccess, onClose }) {
     setPhase('sending')
     setCode('')
     setError('')
+    setWrong(0)
     const result = await callContentApi({ action: 'send-code' })
     if (result.ok) {
       setTicket({ expires: result.expires, ticket: result.ticket, sentTo: result.sentTo })
@@ -96,8 +105,16 @@ export function CodeDialog({ onSuccess, onClose }) {
     if (code.length !== 6 || phase !== 'enter') return
     setPhase('checking')
     const result = await callContentApi({ action: 'verify', code, expires: ticket.expires, ticket: ticket.ticket })
-    if (result.ok) onSuccess(result.session)
-    else onClose() // wrong code: just close
+    if (result.ok) return onSuccess(result.session)
+    if (result.status === 0 || result.status === 404) {
+      setError('The server is not running. On your computer, start it with "npm run dev" in the terminal.')
+      return setPhase('failed')
+    }
+    const tries = wrong + 1
+    if (tries >= MAX_TRIES) return onClose() // too many wrong tries: close the box
+    setWrong(tries)
+    setCode('')
+    setPhase('enter')
   }
 
   const left = ticket ? Math.max(0, Math.ceil((ticket.expires - now) / 1000)) : 0
@@ -128,6 +145,7 @@ export function CodeDialog({ onSuccess, onClose }) {
             <label htmlFor="admin-code">Code sent to {ticket.sentTo}</label>
             <input
               id="admin-code"
+              ref={inputRef}
               className="code-input"
               type="text"
               inputMode="numeric"
@@ -140,6 +158,11 @@ export function CodeDialog({ onSuccess, onClose }) {
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               disabled={phase === 'checking' || expired}
             />
+            {wrong > 0 && !expired && (
+              <p className="pw-note error" role="alert">
+                Wrong code, try again. {MAX_TRIES - wrong} {MAX_TRIES - wrong === 1 ? 'try' : 'tries'} left.
+              </p>
+            )}
             <p className={`pw-note${expired ? ' error' : ''}`}>
               {expired ? 'This code has expired.' : `Expires in ${mmss}`}
               {' · '}
