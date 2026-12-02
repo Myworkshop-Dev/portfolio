@@ -1,0 +1,155 @@
+{
+  "profile": {
+    "fullName": "Christian Ganzagan Pilo",
+    "firstName": "Christian",
+    "lastName": "Pilo",
+    "title": "Full Stack & AI Engineer",
+    "tagline": "I build scalable backend systems and AI-powered services with LLMs, RAG and the cloud.",
+    "heroTech": [
+      "Python",
+      "FastAPI",
+      "LangChain",
+      "AWS",
+      "Azure",
+      ".NET"
+    ],
+    "bio": [
+      "Senior Software Engineer with 10 years of experience building scalable backend systems and cloud-native applications, with a growing focus on AI engineering.",
+      "Experienced in developing machine learning pipelines, integrating LLMs, building RAG-based solutions, and deploying AI-powered services using Python, FastAPI, AWS, and Azure, backed by strong expertise in distributed systems, microservices, and enterprise software architecture."
+    ],
+    "stats": [
+      {
+        "value": "10+",
+        "label": "Years of experience"
+      },
+      {
+        "value": "3",
+        "label": "Companies"
+      },
+      {
+        "value": "AI",
+        "label": "Current focus"
+      }
+    ],
+    "hobbies": [
+      "Football",
+      "Swimming",
+      "Ping pong"
+    ],
+    "email": "pilochristian1@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/christianpilo",
+    "github": "https://github.com/Myworkshop-Dev"
+  },
+  "skills": [
+    {
+      "category": "AI & LLMs",
+      "items": [
+        "LLMs",
+        "RAG",
+        "LangChain",
+        "Embeddings",
+        "Function Calling",
+        "Prompt Engineering",
+        "Structured Outputs",
+        "LLM Evaluation"
+      ]
+    },
+    {
+      "category": "Languages",
+      "items": [
+        "Python",
+        "C#",
+        "Java 8",
+        "TypeScript",
+        "JavaScript"
+      ]
+    },
+    {
+      "category": "Backend",
+      "items": [
+        "FastAPI",
+        "ASP.NET Core",
+        ".NET 6",
+        "ASP.NET MVC",
+        "Entity Framework Core",
+        "LINQ",
+        "Spring Boot",
+        "Spring MVC",
+        "Hibernate",
+        "JPA",
+        "REST APIs"
+      ]
+    },
+    {
+      "category": "Databases",
+      "items": [
+        "PostgreSQL",
+        "PostGIS",
+        "pgvector",
+        "Redis",
+        "SQL Server",
+        "Azure SQL",
+        "MySQL"
+      ]
+    },
+    {
+      "category": "Cloud & DevOps",
+      "items": [
+        "AWS",
+        "Azure Functions",
+        "Azure Service Bus",
+        "Azure DevOps",
+        "Jenkins"
+      ]
+    },
+    {
+      "category": "Frontend",
+      "items": [
+        "React",
+        "HTML5",
+        "CSS3",
+        "Bootstrap"
+      ]
+    },
+    {
+      "category": "Testing",
+      "items": [
+        "xUnit",
+        "JUnit"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Senior Backend Engineer",
+      "company": "Interactive Hail Maps",
+      "start": "Sep 2022",
+      "end": "Present",
+      "highlights": []
+    },
+    {
+      "role": "Senior Full Stack Engineer",
+      "company": "McKesson",
+      "start": "Aug 2020",
+      "end": "Sep 2022",
+      "highlights": []
+    },
+    {
+      "role": "Software Engineer",
+      "company": "Hireplicity, Inc.",
+      "start": "Apr 2016",
+      "end": "Aug 2020",
+      "highlights": []
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "school": "Tarlac State University",
+      "location": "Tarlac City, Philippines",
+      "degree": "Bachelor of Science in Computer Science",
+      "start": "Jun 2012",
+      "end": "Apr 2016"
+    }
+  ]
+}

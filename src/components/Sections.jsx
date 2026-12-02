@@ -228,11 +228,12 @@ export function Contact({ profile }) {
 
 const YEAR = new Date().getFullYear()
 
-export function Footer({ profile }) {
+export function Footer({ profile, onSecret }) {
   return (
     <footer className="footer">
       <div className="container footer-inner">
-        <span>
+        {/* Clicking this line opens the hidden update board (password protected). */}
+        <span className="secret-trigger" onClick={onSecret}>
           © {YEAR} {profile.fullName}
         </span>
         <a href="#top">Back to top ↑</a>

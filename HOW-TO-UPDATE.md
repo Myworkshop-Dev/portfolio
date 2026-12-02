@@ -1,72 +1,43 @@
 # How to update your portfolio
 
-All your content lives in the **`src/data/`** folder. You never need to touch the design code.
+## The easy way: the hidden update board
 
-| What to change | File |
-|---|---|
-| Name, title, bio, stats, hobbies, email, LinkedIn, GitHub | `src/data/profile.js` |
-| Skills | `src/data/skills.js` |
-| Jobs and job details | `src/data/experience.js` |
-| Projects | `src/data/projects.js` |
-| Education | `src/data/education.js` |
-| Colors and fonts | `src/index.css` (top of the file) |
+1. Open your website (live or local).
+2. Scroll to the bottom and click the **© 2026 Christian Ganzagan Pilo** text.
+3. Type your password and press **Enter**. If the password is wrong, the box just closes.
+4. Change anything in the tabs: **Profile, Skills, Experience, Projects, Education**.
+   - Lists with commas: `Python, FastAPI, AWS`
+   - "What you did" in Experience: one point per line
+   - "About me": leave an empty line between paragraphs
+5. Click **Check**. The board closes and the page shows your changes.
 
-## See your changes on your computer
+- **On the live site:** the change is saved to GitHub, and everyone sees it in about a minute.
+- **On your computer (`npm run dev`):** the change is written to `src/data/content.json`.
 
-Open the VS Code terminal (**Ctrl + `**) and run:
+The password is checked on the server and is never in the website code:
+- live site: the `ADMIN_PASSWORD` setting in Vercel (Project → Settings → Environment Variables)
+- your computer: the `.env.local` file (never uploaded)
 
-```
-npm run dev
-```
+## Editing the file by hand
 
-Open the link it shows (usually http://localhost:5173). The page refreshes by itself every time you save a file.
-Press **Ctrl + C** in the terminal to stop it.
+All content lives in one file: **`src/data/content.json`**.
 
-## Add job details
+> ⚠️ If you used the update board on the live site, run `git pull` first, so your computer gets those changes before you edit.
 
-In `src/data/experience.js`, fill the `highlights` list with one sentence per bullet:
+Run `npm run dev` to preview at http://localhost:5173. The page refreshes when you save.
 
-```js
-highlights: [
-  'Built a RAG service with FastAPI and pgvector that answers questions over 50k documents.',
-  'Moved batch jobs to Azure Functions, cutting costs by 30%.',
-],
-```
-
-## Add a project
-
-1. Put a screenshot in `public/projects/` (for example `public/projects/my-app.png`). This is optional.
-2. In `src/data/projects.js`, add a block inside the `[ ]`:
-
-```js
-export const projects = [
-  {
-    title: 'My App',
-    description: 'One sentence about what it does.',
-    tags: ['Python', 'FastAPI'],
-    image: '/projects/my-app.png',
-    link: 'https://my-app.com',
-    code: 'https://github.com/Myworkshop-Dev/my-app',
-  },
-]
-```
-
-The **Projects** section and its menu link appear automatically once there is at least one project.
-
-## Rules that prevent errors
-
-- Keep text inside quotes: `'like this'`. If your text contains an apostrophe, write it as `\'`, for example `'I\'m'`.
-- Put a comma `,` after each item in a list.
-- If the page turns blank, the terminal shows which file and line has the mistake.
-
-## Publish the update online
-
-After the site is connected to GitHub and Vercel:
+Then publish:
 
 ```
 git add .
-git commit -m "Update projects"
+git commit -m "Update content"
 git push
 ```
 
-The live site updates automatically about a minute later.
+## Colors and fonts
+
+At the top of `src/index.css`.
+
+## Git note for this computer
+
+Git's data for this project is kept in `D:\project\pilo-portfolio.git` (beside the project folder) because of a file-locking problem inside the project folder. **Don't delete that folder.** Git commands work normally.
