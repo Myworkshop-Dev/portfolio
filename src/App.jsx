@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import './components/sections.css'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
 import { About, Skills, Experience, Projects, Education, Contact, Footer } from './components/Sections.jsx'
-import { PasswordDialog, UpdateBoard } from './components/Admin.jsx'
+import { CodeDialog, UpdateBoard } from './components/Admin.jsx'
 
 // All site content lives in this one file. It can be edited by hand, or through the hidden update board.
 import defaultContent from './data/content.json'
@@ -32,8 +32,8 @@ function loadInitialContent() {
 
 export default function App() {
   const [content, setContent] = useState(loadInitialContent)
-  const [admin, setAdmin] = useState(null) // null | 'password' | 'board'
-  const [password, setPassword] = useState('')
+  const [admin, setAdmin] = useState(null) // null | 'code' | 'board'
+  const [session, setSession] = useState(null)
   const [toast, setToast] = useState('')
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function App() {
       /* storage unavailable */
     }
     setAdmin(null)
-    setPassword('')
+    setSession(null)
     setToast('Saved. Your live site will show the changes to everyone in about a minute.')
   }
 
@@ -77,13 +77,13 @@ export default function App() {
         <Education education={education} />
         <Contact profile={profile} />
       </main>
-      <Footer profile={profile} onSecret={() => setAdmin('password')} />
+      <Footer profile={profile} onSecret={() => setAdmin('code')} />
 
-      {admin === 'password' && (
-        <PasswordDialog
+      {admin === 'code' && (
+        <CodeDialog
           onClose={() => setAdmin(null)}
-          onSuccess={(pw) => {
-            setPassword(pw)
+          onSuccess={(s) => {
+            setSession(s)
             setAdmin('board')
           }}
         />
@@ -91,11 +91,11 @@ export default function App() {
       {admin === 'board' && (
         <UpdateBoard
           content={content}
-          password={password}
+          session={session}
           onSaved={onSaved}
           onClose={() => {
             setAdmin(null)
-            setPassword('')
+            setSession(null)
           }}
         />
       )}

@@ -1,9 +1,10 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import './admin.css'
 
 // ─────────────────────────────────────────────
 //  Hidden update board.
-//  Opened by clicking the © line in the footer. The password is checked on the server.
+//  Opened by clicking the © symbol in the footer. A one-time code is emailed to the owner;
+//  the code is checked on the server (see api/_shared.js).
 // ─────────────────────────────────────────────
 
 async function callContentApi(payload) {
@@ -43,44 +44,115 @@ function useLockScroll() {
   }, [])
 }
 
-/* ───────── password ───────── */
+/* ───────── email code login ───────── */
 
-export function PasswordDialog({ onSuccess, onClose }) {
-  const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
+function useNow(active) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!active) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [active])
+  return now
+}
+
+export function CodeDialog({ onSuccess, onClose }) {
+  const [phase, setPhase] = useState('sending') // sending | enter | checking | failed
+  const [ticket, setTicket] = useState(null) // { expires, ticket, sentTo }
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const started = useRef(false)
+  const now = useNow(phase === 'enter')
   useEscape(onClose)
   useLockScroll()
 
+  const requestCode = async () => {
+    setPhase('sending')
+    setCode('')
+    setError('')
+    const result = await callContentApi({ action: 'send-code' })
+    if (result.ok) {
+      setTicket({ expires: result.expires, ticket: result.ticket, sentTo: result.sentTo })
+      setPhase('enter')
+    } else {
+      setError(result.error || 'Could not send the code.')
+      setPhase('failed')
+    }
+  }
+
+  useEffect(() => {
+    // send one code when the box opens (guard against React dev double-run)
+    if (started.current) return
+    started.current = true
+    requestCode()
+  }, [])
+
   const submit = async (e) => {
     e.preventDefault()
-    if (!value || busy) return
-    setBusy(true)
-    const result = await callContentApi({ action: 'verify', password: value })
-    if (result.ok) onSuccess(value)
-    else onClose() // wrong password (or server unreachable): just close
+    if (code.length !== 6 || phase !== 'enter') return
+    setPhase('checking')
+    const result = await callContentApi({ action: 'verify', code, expires: ticket.expires, ticket: ticket.ticket })
+    if (result.ok) onSuccess(result.session)
+    else onClose() // wrong code: just close
   }
+
+  const left = ticket ? Math.max(0, Math.ceil((ticket.expires - now) / 1000)) : 0
+  const expired = phase === 'enter' && left === 0
+  const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
 
   return (
     <div className="admin-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="pw-box" onSubmit={submit} role="dialog" aria-modal="true" aria-label="Password">
-        <label htmlFor="admin-password">Password</label>
-        <input
-          id="admin-password"
-          type="password"
-          autoFocus
-          autoComplete="current-password"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          disabled={busy}
-        />
-        <div className="pw-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={busy || !value}>
-            {busy ? 'Checking…' : 'Enter'}
-          </button>
-        </div>
+      <form className="pw-box" onSubmit={submit} role="dialog" aria-modal="true" aria-label="Verification code">
+        {phase === 'sending' && <p className="pw-note">Sending a code to your email…</p>}
+
+        {phase === 'failed' && (
+          <>
+            <p className="pw-note error">{error}</p>
+            <div className="pw-actions">
+              <button type="button" className="btn btn-ghost" onClick={onClose}>
+                Close
+              </button>
+              <button type="button" className="btn btn-primary" onClick={requestCode}>
+                Try again
+              </button>
+            </div>
+          </>
+        )}
+
+        {(phase === 'enter' || phase === 'checking') && (
+          <>
+            <label htmlFor="admin-code">Code sent to {ticket.sentTo}</label>
+            <input
+              id="admin-code"
+              className="code-input"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="\d{6}"
+              maxLength={6}
+              autoFocus
+              placeholder="000000"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              disabled={phase === 'checking' || expired}
+            />
+            <p className={`pw-note${expired ? ' error' : ''}`}>
+              {expired ? 'This code has expired.' : `Expires in ${mmss}`}
+              {' · '}
+              <button type="button" className="link-btn" onClick={requestCode} disabled={phase === 'checking'}>
+                Send a new code
+              </button>
+            </p>
+            <div className="pw-actions">
+              <button type="button" className="btn btn-ghost" onClick={onClose}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={code.length !== 6 || phase === 'checking' || expired}>
+                {phase === 'checking' ? 'Checking…' : 'Enter'}
+              </button>
+            </div>
+          </>
+        )}
       </form>
     </div>
   )
@@ -261,7 +333,7 @@ function ListEditor({ items, onChange, fields, blank, addLabel, titleOf }) {
 
 const TABS = ['Profile', 'Skills', 'Experience', 'Projects', 'Education']
 
-export function UpdateBoard({ content, password, onSaved, onClose }) {
+export function UpdateBoard({ content, session, onSaved, onClose }) {
   const [form, setForm] = useState(() => toForm(content))
   const [tab, setTab] = useState('Profile')
   const [busy, setBusy] = useState(false)
@@ -281,7 +353,7 @@ export function UpdateBoard({ content, password, onSaved, onClose }) {
     }
     setBusy(true)
     setError('')
-    const result = await callContentApi({ action: 'save', password, content: next })
+    const result = await callContentApi({ action: 'save', session, content: next })
     setBusy(false)
     if (result.ok) onSaved(next)
     else setError(result.error || 'Saving failed. Please try again.')

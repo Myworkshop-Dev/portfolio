@@ -1,15 +1,19 @@
 import { writeFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { checkPassword, validateContent } from './api/_shared.js'
+import { handleContentAction, sendCodeWithResend } from './api/_shared.js'
 
 // During `npm run dev`, this stands in for the Vercel function in /api/content.js.
-// It checks ADMIN_PASSWORD from .env.local and writes straight to src/data/content.json.
+// - Settings come from .env.local
+// - If RESEND_API_KEY is not set, the login code is printed in this terminal instead of emailed
+// - Saving writes straight to src/data/content.json
 function localContentApi() {
   return {
     name: 'local-content-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), '')
+      const log = server.config.logger
+
       server.middlewares.use('/api/content', async (req, res) => {
         const send = (status, data) => {
           res.statusCode = status
@@ -25,14 +29,16 @@ function localContentApi() {
         } catch {
           return send(400, { error: 'Invalid JSON' })
         }
-        const auth = await checkPassword(body.password, env.ADMIN_PASSWORD)
-        if (!auth.ok) return send(auth.status, { error: auth.error })
-        if (body.action === 'verify') return send(200, { ok: true })
-        if (body.action !== 'save') return send(400, { error: 'Unknown action' })
-        const problem = validateContent(body.content)
-        if (problem) return send(400, { error: problem })
-        await writeFile('src/data/content.json', JSON.stringify(body.content, null, 2) + '\n', 'utf8')
-        return send(200, { ok: true })
+
+        const { status, data } = await handleContentAction(body, env, {
+          sendCode: async (to, code) => {
+            if (env.RESEND_API_KEY) return sendCodeWithResend(env, to, code)
+            log.info(`\n  🔑  Update-board code: ${code}   (local dev, not emailed)\n`, { timestamp: true })
+          },
+          saveContent: (content) =>
+            writeFile('src/data/content.json', JSON.stringify(content, null, 2) + '\n', 'utf8'),
+        })
+        send(status, data)
       })
     },
   }

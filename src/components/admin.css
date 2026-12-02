@@ -40,6 +40,39 @@
   font-weight: 600;
 }
 
+.pw-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.pw-note.error {
+  color: var(--second);
+}
+
+.code-input {
+  font-family: var(--font-mono) !important;
+  font-size: 1.6rem !important;
+  letter-spacing: 0.5em;
+  text-align: center;
+  padding-left: 1em !important;
+}
+
+.link-btn {
+  font: inherit;
+  color: var(--main);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .pw-actions {
   display: flex;
   justify-content: flex-end;

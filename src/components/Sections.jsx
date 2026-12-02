@@ -232,9 +232,12 @@ export function Footer({ profile, onSecret }) {
   return (
     <footer className="footer">
       <div className="container footer-inner">
-        {/* Clicking this line opens the hidden update board (password protected). */}
-        <span className="secret-trigger" onClick={onSecret}>
-          © {YEAR} {profile.fullName}
+        <span>
+          {/* Clicking only the © symbol opens the hidden update board (email-code protected). */}
+          <span className="secret-trigger" onClick={onSecret}>
+            ©
+          </span>{' '}
+          {YEAR} {profile.fullName}
         </span>
         <a href="#top">Back to top ↑</a>
       </div>

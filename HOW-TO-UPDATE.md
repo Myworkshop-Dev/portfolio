@@ -3,20 +3,24 @@
 ## The easy way: the hidden update board
 
 1. Open your website (live or local).
-2. Scroll to the bottom and click the **© 2026 Christian Ganzagan Pilo** text.
-3. Type your password and press **Enter**. If the password is wrong, the box just closes.
-4. Change anything in the tabs: **Profile, Skills, Experience, Projects, Education**.
+2. Scroll to the bottom and click the **©** symbol (only the symbol, not the text after it).
+3. A 6-digit code is sent to **pilochristian1@gmail.com**. Check your inbox (and Spam the first time).
+   - Each code works for 5 minutes, and only in the box that asked for it.
+   - When testing locally with `npm run dev`, the code appears in the VS Code terminal instead.
+4. Type the code and press **Enter**. If the code is wrong, the box just closes.
+5. Change anything in the tabs: **Profile, Skills, Experience, Projects, Education**.
    - Lists with commas: `Python, FastAPI, AWS`
    - "What you did" in Experience: one point per line
    - "About me": leave an empty line between paragraphs
-5. Click **Check**. The board closes and the page shows your changes.
+6. Click **Check**. The board closes and the page shows your changes.
 
 - **On the live site:** the change is saved to GitHub, and everyone sees it in about a minute.
-- **On your computer (`npm run dev`):** the change is written to `src/data/content.json`.
+- **On your computer:** the change is written to `src/data/content.json`.
 
-The password is checked on the server and is never in the website code:
-- live site: the `ADMIN_PASSWORD` setting in Vercel (Project → Settings → Environment Variables)
-- your computer: the `.env.local` file (never uploaded)
+There is no fixed password. The code is created and checked on the server and never appears in the website code.
+Server settings:
+- live site: Vercel → Project → Settings → Environment Variables
+- your computer: `.env.local` (never uploaded)
 
 ## Editing the file by hand
 
