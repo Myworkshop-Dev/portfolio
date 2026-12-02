@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { handleContentAction, sendCodeWithResend } from './api/_shared.js'
+import { handleContentAction, sendCodeWithResend } from './server/contentApi.js'
 
-// During `npm run dev`, this stands in for the Vercel function in /api/content.js.
+// During `npm run dev`, this stands in for the Netlify function in netlify/functions/content.mjs.
 // - Settings come from .env.local
 // - If RESEND_API_KEY is not set, the login code is printed in this terminal instead of emailed
 // - Saving writes straight to src/data/content.json

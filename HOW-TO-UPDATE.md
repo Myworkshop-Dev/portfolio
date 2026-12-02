@@ -19,7 +19,7 @@
 
 There is no fixed password. The code is created and checked on the server and never appears in the website code.
 Server settings:
-- live site: Vercel → Project → Settings → Environment Variables
+- live site: Netlify → Site configuration → Environment variables
 - your computer: `.env.local` (never uploaded)
 
 ## Editing the file by hand

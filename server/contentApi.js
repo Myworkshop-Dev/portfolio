@@ -1,6 +1,5 @@
 // Shared logic for the update-board API.
-// Used by the Vercel function (api/content.js) and by the local dev server (vite.config.js).
-// Files starting with "_" in /api are not exposed as their own endpoints on Vercel.
+// Used by the Netlify function (netlify/functions/content.mjs) and by the local dev server (vite.config.js).
 //
 // Login flow (no fixed password):
 //   1. send-code → the server makes a random 6-digit code and emails it to ADMIN_EMAIL.
