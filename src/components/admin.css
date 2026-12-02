@@ -1,7 +1,13 @@
 /* ───────── hidden update board ───────── */
 .secret-trigger {
+  /* looks like plain text, but has a larger invisible tap area */
+  display: inline-block;
+  padding: 0.6rem;
+  margin: -0.6rem;
   cursor: default;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .admin-overlay {

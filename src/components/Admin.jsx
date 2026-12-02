@@ -75,7 +75,11 @@ export function CodeDialog({ onSuccess, onClose }) {
       setTicket({ expires: result.expires, ticket: result.ticket, sentTo: result.sentTo })
       setPhase('enter')
     } else {
-      setError(result.error || 'Could not send the code.')
+      setError(
+        result.status === 0 || result.status === 404
+          ? 'The server is not running. On your computer, start it with "npm run dev" in the terminal.'
+          : result.error || 'Could not send the code.',
+      )
       setPhase('failed')
     }
   }
